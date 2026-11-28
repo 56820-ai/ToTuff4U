@@ -5,16 +5,17 @@
       "path": "g/tag/",
       "image": "https://raw.githubusercontent.com/gn-math/covers/main/627.png",
       "category": "ARCADE",
-      "description": "Chase and dodge with 2–4 players across colorful arenas with trampolines and teleporters. Original game by WeLoPlay.",
+      "description": "Play the original Tag game by JetGames. Local multiplayer platform action.",
       "tags": [
         "local multiplayer",
-        "local multiplayer",
         "party",
-        "tag"
+        "tag",
+        "JetGames",
+        "multiplayer",
+        "platformer"
       ],
       "players": "2–4",
-      "developer": "WeLoPlay",
-      "developerUrl": "https://www.weloplay.com/"
+      "developer": "JetGames"
     },
     {
       "title": "Egg Rush",
