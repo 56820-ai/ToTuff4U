@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://56820-ai.github.io/ToTuff4U/sitemap.xml
