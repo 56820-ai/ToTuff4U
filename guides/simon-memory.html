@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow">
+<title>Simon Memory Game: Sequence Strategy and Practice | Arcade Atlas</title>
+<meta name="description" content="Learn how the Arcade Atlas Simon game builds a four-pad sequence, how its pace changes, and practical ways to remember longer patterns.">
+<link rel="canonical" href="https://56820-ai.github.io/ToTuff4U/guides/simon-memory.html">
+<style>
+:root{color-scheme:dark;--bg:#0a0a1a;--panel:#17172b;--pink:#ff6b9d;--blue:#8ab1ff;--muted:#c9c9d8;--line:#ffffff20}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font:17px/1.75 system-ui,Segoe UI,Arial,sans-serif}main,footer{width:min(900px,calc(100% - 32px));margin:auto}main{padding:34px 0 56px}a{color:var(--blue)}.kicker{color:var(--pink);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}h1{font-size:clamp(32px,6vw,48px);line-height:1.15;margin:8px 0 14px}h2{font-size:25px;color:#ff9cbd;margin:32px 0 8px}h3{font-size:19px;color:#a9c5ff;margin:22px 0 6px}p,li{color:var(--muted)}.lede{font-size:20px;color:#e0e0ed}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,30px);margin:18px 0}li{margin:8px 0}footer{border-top:1px solid var(--line);padding:22px 0 36px;color:#aaaabf;font-size:14px}
+</style>
+</head>
+<body><main>
+<a href="./">← All browser game guides</a> · <a href="../">Arcade Atlas home</a>
+<div class="kicker">Arcade Atlas practice notes · Memory games</div>
+<h1>Remember longer sequences in Simon</h1>
+<p class="lede">Simon is a sequence-recall game: watch the pads light up, then repeat the pattern in the same order. Arcade Atlas's version adds one randomly selected pad each round, so every successful round extends the sequence by one step.</p>
+<section class="panel"><h2>How this version works</h2>
+<p>The board has four pads. Each pad has its own colour and tone. At the start of a round, the game adds one pad to the existing sequence and plays the full sequence for you. When playback ends, input is enabled and you repeat the sequence from its first step.</p>
+<p>The display shows the current round and the best round recorded in this browser. The game stores that best value locally; it is not a global leaderboard. One incorrect pad ends the run, so the practical goal is to build a reliable recall method rather than tap as quickly as possible.</p>
+<p>The playback interval tightens as the round count rises. The on-screen light duration starts at 600 milliseconds and decreases by 20 milliseconds per round until it reaches a 280-millisecond floor. The gap between lights also shrinks, down to a 120-millisecond floor. This is why a sequence that felt comfortable early can become harder even when you remember its order.</p>
+</section>
+<h2>Build a pattern, not a list of isolated flashes</h2>
+<h3>Group the sequence into small chunks</h3><p>Instead of silently repeating a long string one item at a time, divide it into short groups of two or three. For example, remember “top-left, bottom-right” as one pair, then attach the next pair. The groups become easier to rehearse than a long unbroken list.</p>
+<h3>Use both the visual and audio cues</h3><p>Each pad has a distinct tone as well as a colour and position. Some players remember position more reliably; others find the sound easier. Notice which cue you naturally retain, then use the other cue as a check. If audio is unavailable, focus on the pad's location rather than relying on colour alone.</p>
+<h3>Keep a steady rehearsal rhythm</h3><p>While the sequence plays, mentally repeat the pattern at a steady pace. Avoid adding extra words or a complicated naming system that takes longer than the interval between pads. Short labels such as “top-left” and “bottom-right” are usually easier to rehearse than elaborate descriptions.</p>
+<h2>What to do when a run ends</h2>
+<ol><li>Identify the first point where your recalled pattern became uncertain.</li><li>Ask whether you lost the order, confused two pads, or stopped rehearsing during playback.</li><li>On the next attempt, use a simpler chunking pattern or focus more on the sound cue.</li><li>Do not treat one lower score as proof that the method failed; the random sequence changes each run.</li></ol>
+<h2>Make the session easier to focus on</h2>
+<ul><li>Wait until the game has finished playing before touching a pad; inputs are accepted only during your turn.</li><li>Keep the game tab visible so the light sequence is not interrupted by switching windows.</li><li>Use a comfortable volume. The game uses browser audio, which may need a first click before the browser allows sound.</li><li>If the tones are distracting, try remembering the positions visually instead.</li></ul>
+<h2>Play and learn</h2>
+<p><a href="../g/simon/">Play Simon on Arcade Atlas</a>. Your best round is stored in this browser. For more on how local records and preferences work, read the <a href="../privacy.html">Privacy Policy</a>.</p>
+</main><footer>Arcade Atlas · Practice notes based on the current Simon game implementation. Sequence timing may change in later updates.</footer></body></html>
