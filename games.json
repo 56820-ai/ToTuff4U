@@ -1587,6 +1587,22 @@
       "developer": "coweggs",
       "developerUrl": "https://coweggs.itch.io",
       "source": "https://coweggs.itch.io/slope-plus"
+    },
+    {
+      "title": "People Playground",
+      "path": "g/people-playground/",
+      "image": "./images/people-playground-card.svg",
+      "category": "SANDBOX",
+      "description": "Experiment with a physics sandbox: spawn objects, build contraptions, and explore emergent interactions.",
+      "tags": [
+        "sandbox",
+        "physics",
+        "simulation",
+        "creative"
+      ],
+      "players": "1",
+      "developer": "Studio Minus",
+      "source": "https://github.com/genizy/web-port/tree/main/people-playground"
     }
   ]
 }
