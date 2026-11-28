@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="index,follow">
+<title>Stack Game Timing: Overlap, Speed and Better Placement | Arcade Atlas</title>
+<meta name="description" content="A mechanics-based guide to the Arcade Atlas Stack game: how block overlap works, why the tower gets harder, and how to improve placement.">
+<link rel="canonical" href="https://56820-ai.github.io/ToTuff4U/guides/stack-timing.html">
+<style>
+:root{color-scheme:dark;--bg:#0a0a1a;--panel:#17172b;--pink:#ff6b9d;--blue:#8ab1ff;--muted:#c9c9d8;--line:#ffffff20}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font:17px/1.75 system-ui,Segoe UI,Arial,sans-serif}main,footer{width:min(900px,calc(100% - 32px));margin:auto}main{padding:34px 0 56px}a{color:var(--blue)}.kicker{color:var(--pink);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}h1{font-size:clamp(32px,6vw,48px);line-height:1.15;margin:8px 0 14px}h2{font-size:25px;color:#ff9cbd;margin:32px 0 8px}h3{font-size:19px;color:#a9c5ff;margin:22px 0 6px}p,li{color:var(--muted)}.lede{font-size:20px;color:#e0e0ed}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,4vw,30px);margin:18px 0}li{margin:8px 0}footer{border-top:1px solid var(--line);padding:22px 0 36px;color:#aaaabf;font-size:14px}
+</style>
+</head>
+<body><main>
+<a href="./">← All browser game guides</a> · <a href="../">Arcade Atlas home</a>
+<div class="kicker">Arcade Atlas practice notes · Timing games</div>
+<h1>Stack: understand the overlap before chasing a high tower</h1>
+<p class="lede">The Stack game rewards accurate timing. A moving block crosses the top of the tower; when you place it, only the part overlapping the block below remains. Repeated small placement errors gradually narrow the platform you have to work with.</p>
+<section class="panel"><h2>The mechanics behind each placement</h2>
+<p>The current Arcade Atlas implementation starts with a 120-pixel-wide block. Blocks are 32 pixels tall. The moving block begins at 130 pixels per second, and the game increases its speed by 4 pixels per level up to a maximum of 520 pixels per second.</p>
+<p>When you place a block, the game compares its left and right edges with the top block. The shared horizontal area becomes the next block. Any part hanging beyond the previous block is trimmed away. If there is no overlap at all, the placement misses and the run ends.</p>
+<p>This means the tower is not simply a test of pressing a button at the right moment. It is a repeated positioning problem: every placement determines the width and tolerance available for the next one.</p>
+</section>
+<h2>A practical placement routine</h2>
+<ol>
+<li><strong>Look at the top block, not the moving block alone.</strong> Your target is the existing platform. Notice its left and right edges before the moving block reaches it.</li>
+<li><strong>Choose a reference edge.</strong> If the moving block approaches from the left, watch the left edge line up with the platform; if it approaches from the right, use the right edge. Switching reference points mid-pass can make timing less consistent.</li>
+<li><strong>Prefer the centre when uncertain.</strong> A centred placement preserves more width on both sides than a placement that barely catches one edge.</li>
+<li><strong>Expect a smaller timing window later.</strong> The block moves faster as the level rises. Make earlier observations rather than waiting until the final instant.</li>
+<li><strong>Reset your focus after a good placement.</strong> Do not assume the next block will move in the same direction or arrive at the same speed.</li>
+</ol>
+<h2>Why a tower can become difficult suddenly</h2>
+<p>Small overhangs are easy to dismiss because the next block still lands. But each trim reduces the width of the platform. A narrower platform gives the next moving block less room to overlap, and the higher movement speed makes a late correction harder. The difficulty can therefore compound over several placements.</p>
+<h3>If your blocks keep getting narrower</h3><p>Try aiming for the centre rather than accepting a marginal edge catch. A slightly slower, deliberate placement is usually more useful than a fast placement that leaves only a thin strip.</p>
+<h3>If you miss completely</h3><p>Notice whether you pressed too early or too late relative to the platform. Change the timing on the next run by a small amount. Large adjustments make it harder to learn the relationship between movement and overlap.</p>
+<h2>Personal bests and fair comparisons</h2>
+<p>The game saves its best score in this browser's local storage. It is a personal device record, not a verified public score. If you clear browser data or move to another device, the value may no longer be available. For a fair comparison, use the same screen size and input method across attempts.</p>
+<h2>Try the game</h2>
+<p><a href="../g/stack/">Play Stack on Arcade Atlas</a>. You can also read the <a href="./aim-trainer.html">Aim Trainer practice guide</a> or the <a href="./simon-memory.html">Simon sequence guide</a>.</p>
+</main><footer>Arcade Atlas · Mechanics described from the current local Stack implementation. Speed and scoring may change in later updates.</footer></body></html>
