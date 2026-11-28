@@ -1,0 +1,67 @@
+name: Remove AdSense from game player pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/disable-ads-on-game-pages.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  clean-game-pages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Arcade Atlas
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Remove ad code from game player documents
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const path = require('path');
+          const root = path.join(process.cwd(), 'g');
+          let changed = 0;
+          let scanned = 0;
+
+          function walk(dir) {
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) walk(full);
+              else if (entry.isFile() && entry.name.toLowerCase().endsWith('.html')) {
+                scanned++;
+                const before = fs.readFileSync(full, 'utf8');
+                let after = before;
+                after = after.replace(/<meta\b(?=[^>]*name=["']google-adsense-account["'])[^>]*>\s*/gi, '');
+                after = after.replace(/<script\b(?=[^>]*src=["'][^"']*adsbygoogle\.js[^"']*["'])[^>]*>\s*<\/script>\s*/gi, '');
+                after = after.replace(/<ins\b(?=[^>]*class=["'][^"']*adsbygoogle[^"']*["'])[^>]*>[\s\S]*?<\/ins>/gi, '');
+                after = after.replace(/<script\b[^>]*>\s*\(?\s*adsbygoogle\s*=\s*window\.adsbygoogle\s*\|\|\s*\[\]\s*\)?\.push\(\s*\{\s*\}\s*\);?\s*<\/script>/gi, '');
+                after = after.replace(/<script\b[^>]*>\s*window\.adsbygoogle\s*=\s*window\.adsbygoogle\s*\|\|\s*\[\]\s*;?\s*<\/script>/gi, '');
+                if (after !== before) {
+                  fs.writeFileSync(full, after);
+                  changed++;
+                }
+              }
+            }
+          }
+
+          if (fs.existsSync(root)) walk(root);
+          console.log(`Scanned ${scanned} game HTML files; cleaned ${changed}.`);
+          NODE
+
+      - name: Commit cleanup
+        run: |
+          if [ -n "$(git status --porcelain -- g)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add g
+            git commit -m "Remove AdSense code from game player pages"
+            git push origin HEAD:main
+          else
+            echo "No game-page ad code found."
+          fi
