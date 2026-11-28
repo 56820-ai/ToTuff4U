@@ -18,6 +18,22 @@
       "developer": "JetGames"
     },
     {
+      "title": "Bitbout",
+      "path": "g/bitbout/",
+      "image": "https://okaybenji.github.io/bitbout/bitbout-icon-512.png",
+      "category": "ARCADE",
+      "description": "A local multiplayer platform brawler for 2–4 players. Fight across small arenas and try not to fall. Code and design by Benji Kay; art and animation by Adam Bing.",
+      "tags": [
+        "local multiplayer",
+        "party",
+        "platformer",
+        "brawler",
+        "gamepad"
+      ],
+      "players": "2–4",
+      "developer": "Benji Kay"
+    },
+    {
       "title": "Egg Rush",
       "path": "g/egg-rush",
       "image": "./images/egg-rush-card.svg",
