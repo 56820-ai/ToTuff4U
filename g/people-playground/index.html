@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10101d">
+  <title>People Playground | Arcade Atlas</title>
+  <style>
+    :root{color-scheme:dark;font-family:Arial,Helvetica,sans-serif;background:#090b14;color:#f5f6ff}
+    *{box-sizing:border-box}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090b14}
+    #shell{position:fixed;inset:0;display:flex;flex-direction:column;background:radial-gradient(ellipse at top,#20213b 0,#090b14 65%)}
+    #topbar{height:48px;flex:none;display:flex;align-items:center;gap:12px;padding:0 14px;background:#151729;border-bottom:1px solid #383957}
+    #brand{font-weight:800;letter-spacing:.04em;color:#fff}
+    #status{font-size:12px;color:#b8bdd7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+    button,a.action{border:1px solid #555b83;border-radius:8px;padding:7px 11px;background:#242844;color:#fff;font-weight:700;font-size:12px;text-decoration:none;cursor:pointer}
+    button:hover,a.action:hover{background:#343b63}
+    #stage{position:relative;flex:1;min-height:0;display:grid;place-items:center}
+    #unity-canvas{width:100%;height:100%;display:block;object-fit:contain;background:#080910;outline:0}
+    #loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#0b0d18}
+    #loading h1{margin:0;font-size:clamp(22px,4vw,34px)}
+    #loading p{margin:0;max-width:560px;color:#c2c7df;line-height:1.5}
+    #track{width:min(420px,85vw);height:9px;border-radius:20px;background:#292d45;overflow:hidden}
+    #bar{height:100%;width:0;background:linear-gradient(90deg,#ff6b9d,#8c79ff);transition:width .2s}
+    #error{display:none;max-width:620px;padding:16px;border:1px solid #a64d67;border-radius:12px;background:#321b2a;color:#ffe7ef;line-height:1.5;text-align:left}
+    #error a{color:#fff}
+    #foot{flex:none;padding:5px 12px;color:#8188a9;font-size:10px;background:#111426}
+    @media(max-width:560px){#topbar{height:44px;padding:0 8px;gap:7px}#brand{font-size:12px}button,a.action{padding:6px 8px;font-size:11px}}
+  </style>
+</head>
+<body>
+<div id="shell">
+  <header id="topbar">
+    <span id="brand">ARCADE ATLAS</span>
+    <span id="status" role="status">Preparing People Playground…</span>
+    <button id="fullscreen" type="button">Fullscreen</button>
+    <button id="reload" type="button">Reload</button>
+    <a class="action" href="../../#home">Back</a>
+  </header>
+  <main id="stage">
+    <canvas id="unity-canvas" tabindex="-1" aria-label="People Playground game"></canvas>
+    <section id="loading">
+      <h1>People Playground</h1>
+      <p id="detail">Downloading the game files directly from the original GitHub repository. The first load is large and may take several minutes.</p>
+      <div id="track"><div id="bar"></div></div>
+      <div id="percent">0%</div>
+      <div id="error"></div>
+    </section>
+  </main>
+  <footer id="foot">Browser port by 98Corbins · hosted in the genizy/web-port project · Not affiliated with Studio Minus</footer>
+</div>
+<script>
+(() => {
+  "use strict";
+  const ROOT = "https://raw.githubusercontent.com/genizy/web-port/main/people-playground/";
+  const BUILD = ROOT + "Build/";
+  const canvas = document.getElementById("unity-canvas");
+  const loading = document.getElementById("loading");
+  const detail = document.getElementById("detail");
+  const status = document.getElementById("status");
+  const bar = document.getElementById("bar");
+  const percent = document.getElementById("percent");
+  const errorBox = document.getElementById("error");
+  let unityInstance = null;
+  let objectUrls = [];
+
+  function fail(error) {
+    console.error("People Playground startup error:", error);
+    status.textContent = "Game could not start";
+    detail.textContent = "The browser could not download or start one of the game files.";
+    errorBox.style.display = "block";
+    errorBox.innerHTML = "<strong>Loading failed.</strong><br>" +
+      String(error && error.message ? error.message : error).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])) +
+      "<br><br>Check whether raw.githubusercontent.com is allowed on this network, then reload. " +
+      '<br><a href="https://github.com/genizy/web-port/tree/main/people-playground" target="_blank" rel="noopener">Open original GitHub project</a>';
+  }
+
+  async function fetchBytes(path, label, progressStart, progressSpan) {
+    const response = await fetch(BUILD + path, { cache: "force-cache" });
+    if (!response.ok) throw new Error(label + " download returned HTTP " + response.status);
+    const bytes = await response.arrayBuffer();
+    bar.style.width = Math.min(96, progressStart + progressSpan) + "%";
+    percent.textContent = "Downloaded " + label;
+    return bytes;
+  }
+
+  async function mergeParts(prefix, count, label, start, span) {
+    const parts = await Promise.all(Array.from({length:count}, (_,i) =>
+      fetchBytes(prefix + ".part" + (i+1), label + " part " + (i+1) + "/" + count, start + (span*i/count), span/count)
+    ));
+    const blob = new Blob(parts, {type:"application/octet-stream"});
+    const url = URL.createObjectURL(blob);
+    objectUrls.push(url);
+    return url;
+  }
+
+  async function start() {
+    try {
+      status.textContent = "Downloading game data (large first load)…";
+      detail.textContent = "Fetching the Unity WebGL data and WebAssembly files from GitHub. Keep this tab open while it downloads.";
+      const [dataUrl, codeUrl] = await Promise.all([
+        mergeParts("PPG.data", 6, "game data", 0, 55),
+        mergeParts("PPG.wasm", 3, "WebAssembly", 55, 35)
+      ]);
+      status.textContent = "Starting Unity…";
+      percent.textContent = "Starting game engine…";
+      bar.style.width = "97%";
+      const script = document.createElement("script");
+      script.src = BUILD + "PPG.loader.js";
+      script.crossOrigin = "anonymous";
+      script.onload = async () => {
+        try {
+          const config = {
+            dataUrl,
+            frameworkUrl: BUILD + "PPG.framework.js",
+            codeUrl,
+            streamingAssetsUrl: ROOT + "StreamingAssets",
+            companyName: "Studio Minus",
+            productName: "People Playground",
+            productVersion: "0"
+          };
+          unityInstance = await createUnityInstance(canvas, config, progress => {
+            const value = Math.round(97 + progress * 3);
+            bar.style.width = value + "%";
+            percent.textContent = "Starting game " + Math.round(progress * 100) + "%";
+          });
+          loading.style.display = "none";
+          status.textContent = "People Playground is ready";
+          canvas.focus();
+        } catch (error) { fail(error); }
+      };
+      script.onerror = () => fail(new Error("Unity loader script could not be downloaded from GitHub."));
+      document.head.appendChild(script);
+    } catch (error) { fail(error); }
+  }
+
+  document.getElementById("fullscreen").addEventListener("click", async () => {
+    try {
+      if (!document.fullscreenElement) await document.getElementById("shell").requestFullscreen();
+      else await document.exitFullscreen();
+    } catch (error) { status.textContent = "Fullscreen is unavailable in this browser"; }
+  });
+  document.getElementById("reload").addEventListener("click", () => location.reload());
+  window.addEventListener("beforeunload", () => objectUrls.forEach(URL.revokeObjectURL));
+  start();
+})();
+</script>
+</body>
+</html>
