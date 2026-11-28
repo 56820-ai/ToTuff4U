@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#252846"/><stop offset="1" stop-color="#10121e"/></linearGradient><linearGradient id="a" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#ff6b9d"/><stop offset="1" stop-color="#8b7cff"/></linearGradient></defs>
+<rect width="640" height="360" rx="24" fill="url(#g)"/><path d="M0 275 140 210l80 38 115-98 85 54 90-78 130 75v159H0Z" fill="#171a2d"/>
+<g stroke="#cbd0ec" stroke-width="9" stroke-linecap="round" fill="none"><circle cx="320" cy="104" r="31"/><path d="M320 137v78m0-52-61 37m61-37 61 37m-61 15-45 73m45-73 45 73"/></g>
+<path d="M120 300h400" stroke="url(#a)" stroke-width="8" stroke-linecap="round"/><text x="320" y="338" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif" font-size="27" font-weight="800" letter-spacing="3">PEOPLE PLAYGROUND</text>
+</svg>
