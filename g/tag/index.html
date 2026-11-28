@@ -1,134 +1,28 @@
-
-
-                                 
-                                                                                                                              
-
-
-
-</style><script src="offtag.js"></script><style type="text/css">#button {
-  display:none;
-}
-.imgb_vis {
-  animation: imgb-animation 7s linear;
-}
-@keyframes imgb-animation {
-  10% {
-    transform: translateX(0);
-  }
-  20% {
-    transform: translateX(100px);
-  }
-  90% {
-    transform: translateX(100px);
-  }
-  100% {
-    transform: translateX(0);
-  }
-}</style><script src="https://56820-ai.github.io/ToTuff4U/js/gn-math-network-fallback.js"></script>
-</head><body dir="ltr">
-	<div id="fb-root"></div>
-	
-	<script>
-	                                                                    
-	(function(){
-		                                              
-		if (window.location.protocol.substr(0, 4) ==="file")
-		{
-			alert("Exported games won't work until you upload them. (When running on the file:/// protocol, browsers block many features from working for security reasons.)");
-		}
-	})();
-	</script>
-	
-	                                                           
-	<div id="c2canvasdiv" style="width: 1262px; height: 710px; margin-left: 0px; margin-top: 109px;">
-	
-		                                                                                             
-                                                                                        
-		<canvas height="710" id="c2canvas" width="1262" style="width: 1262px; height: 710px;">
-			                                                                            
-                                                                                 
-                                                                                 
-			<h1>Your browser does not appear to support HTML5.  Try upgrading your browser to the latest version.  <a href="http://www.whatbrowser.org">What is a browser?</a>
-			<br><br><a href="http://www.microsoft.com/windows/internet-explorer/default.aspx">Microsoft Internet Explorer</a><br>
-			<a href="http://www.mozilla.com/firefox/">Mozilla Firefox</a><br>
-			<a href="https://www.google.com/chrome/">Google Chrome</a><br>
-			<a href="http://www.apple.com/safari/download/">Apple Safari</a></h1>
-		</canvas>
-		
-	</div>
-
-	<script src="jtag.js"></script>
-	<script src="c2tag.js"></script>
-   <script>
-		                                                        
-		jQuery(document).ready(function ()
-		{			
-			                                        
-			cr_createRuntime("c2canvas");
-		});
-		
-		                                                      
-		function onVisibilityChanged() {
-			if (document.hidden || document.mozHidden || document.webkitHidden || document.msHidden)
-				cr_setSuspended(true);
-			else
-				cr_setSuspended(false);
-		};
-		
-		document.addEventListener("visibilitychange", onVisibilityChanged, false);
-		document.addEventListener("mozvisibilitychange", onVisibilityChanged, false);
-		document.addEventListener("webkitvisibilitychange", onVisibilityChanged, false);
-		document.addEventListener("msvisibilitychange", onVisibilityChanged, false);
-		
-		function OnRegisterSWError(e)
-		{
-			console.warn("Failed to register service worker: ", e);
-		};
-		
-		                                                                                     
-		                                                                                
-		window.C2_RegisterSW = function C2_RegisterSW()
-		{
-			if (!navigator.serviceWorker)
-				return;		                             
-			
-			try {
-				navigator.serviceWorker.register("sw.js", { scope: "./" })
-				.then(function (reg)
-				{
-					console.log("Registered service worker on " + reg.scope);
-				})
-				.catch(OnRegisterSWError);
-			}
-			catch (e)
-			{
-				OnRegisterSWError(e);
-			}
-		};
-    </script>
-	<script src=""></script>
- 
-
-<script>gadgets.util.runOnLoadHandlers();</script><script>window.google.csi.tickDl();
-</script></body></html>
-</script><style type="text/css">
-		* {
-			padding: 0;
-			margin: 0;
-		}
-		html, body {
-			background: #000;
-			color: #fff;
-			overflow: hidden;
-			touch-action: none;
-			-ms-touch-action: none;
-		}
-		canvas {
-			touch-action-delay: none;
-			touch-action: none;
-			-ms-touch-action: none;
-		}
-    </style>
-
-
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080b12">
+<title>Tag — Arcade Atlas</title>
+<style>
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080b12}
+#game{position:fixed;inset:0;width:100%;height:100%;border:0;background:#080b12}
+#fallback{position:fixed;inset:0;display:none;place-items:center;padding:24px;color:#fff;background:#080b12;font:16px/1.5 system-ui,sans-serif;text-align:center}
+#fallback a{color:#8fc5ff}
+</style>
+</head>
+<body>
+<iframe id="game" title="Original Tag by JetGames"
+ src="https://mocvg.github.io/projects/tag/game.html"
+ allow="fullscreen; autoplay; gamepad; pointer-lock"
+ allowfullscreen
+ referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<div id="fallback"><div><h2>Tag couldn't load inside Arcade Atlas</h2><p>The game host may block embedding. Try opening the hosted game directly:</p><p><a href="https://mocvg.github.io/projects/tag/" target="_blank" rel="noopener">Open Tag by JetGames</a></p></div></div>
 <script>
+const frame=document.getElementById("game");
+frame.addEventListener("error",()=>document.getElementById("fallback").style.display="grid");
+</script>
+</body>
+</html>
