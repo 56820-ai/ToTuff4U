@@ -52,8 +52,13 @@
 <script>
 (() => {
   "use strict";
-  const ROOT = "https://raw.githack.com/genizy/web-port/main/people-playground/";
-  const BUILD = ROOT + "Build/";
+  const ROOTS = [
+    "https://raw.githack.com/genizy/web-port/main/people-playground/",
+    "https://cdn.statically.io/gh/genizy/web-port/main/people-playground/",
+    "https://raw.githubusercontent.com/genizy/web-port/main/people-playground/"
+  ];
+  const ROOT = ROOTS[0];
+  const BUILD = "Build/";
   const canvas = document.getElementById("unity-canvas");
   const loading = document.getElementById("loading");
   const detail = document.getElementById("detail");
@@ -67,7 +72,7 @@
   function fail(error) {
     console.error("People Playground startup error:", error);
     status.textContent = "Game could not start";
-    detail.textContent = "The browser could not download or start one of the game files.";
+    detail.textContent = "The browser could not download or start one of the game files from the available file hosts.";
     errorBox.style.display = "block";
     errorBox.innerHTML = "<strong>Loading failed.</strong><br>" +
       String(error && error.message ? error.message : error).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])) +
@@ -75,10 +80,28 @@
       '<br><a href="https://github.com/genizy/web-port/tree/main/people-playground" target="_blank" rel="noopener">Open original GitHub project</a>';
   }
 
+  async function fetchAsset(path, label) {
+    const failures = [];
+    for (const root of ROOTS) {
+      try {
+        const response = await fetch(root + BUILD + path, { cache: "force-cache" });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return await response.arrayBuffer();
+      } catch (error) {
+        failures.push(new URL(root).hostname + ": " + (error.message || error));
+      }
+    }
+    throw new Error(label + " could not be downloaded from any file host. " + failures.join(" | "));
+  }
+
+  function makeBlobUrl(bytes, type) {
+    const url = URL.createObjectURL(new Blob([bytes], {type}));
+    objectUrls.push(url);
+    return url;
+  }
+
   async function fetchBytes(path, label, progressStart, progressSpan) {
-    const response = await fetch(BUILD + path, { cache: "force-cache" });
-    if (!response.ok) throw new Error(label + " download returned HTTP " + response.status);
-    const bytes = await response.arrayBuffer();
+    const bytes = await fetchAsset(path, label);
     bar.style.width = Math.min(96, progressStart + progressSpan) + "%";
     percent.textContent = "Downloaded " + label;
     return bytes;
@@ -105,14 +128,19 @@
       status.textContent = "Starting Unity…";
       percent.textContent = "Starting game engine…";
       bar.style.width = "97%";
+      const [loaderBytes, frameworkBytes] = await Promise.all([
+        fetchAsset("PPG.loader.js", "Unity loader"),
+        fetchAsset("PPG.framework.js", "Unity framework")
+      ]);
+      const loaderUrl = makeBlobUrl(loaderBytes, "text/javascript");
+      const frameworkUrl = makeBlobUrl(frameworkBytes, "text/javascript");
       const script = document.createElement("script");
-      script.src = BUILD + "PPG.loader.js";
-      script.crossOrigin = "anonymous";
+      script.src = loaderUrl;
       script.onload = async () => {
         try {
           const config = {
             dataUrl,
-            frameworkUrl: BUILD + "PPG.framework.js",
+            frameworkUrl,
             codeUrl,
             streamingAssetsUrl: ROOT + "StreamingAssets",
             companyName: "Studio Minus",
@@ -129,7 +157,7 @@
           canvas.focus();
         } catch (error) { fail(error); }
       };
-      script.onerror = () => fail(new Error("Unity loader script could not be downloaded from GitHub."));
+      script.onerror = () => fail(new Error("Unity loader could not be started after downloading it. The school network or browser may be blocking the file host."));
       document.head.appendChild(script);
     } catch (error) { fail(error); }
   }
