@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080b12">
+<title>Bitbout — Arcade Atlas</title>
+<style>
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#080b12}
+#game{position:fixed;inset:0;width:100%;height:100%;border:0;background:#000}
+#fallback{position:fixed;inset:0;display:none;place-items:center;padding:24px;color:#fff;background:#080b12;font:16px/1.5 system-ui,sans-serif;text-align:center}
+#fallback a{color:#8fc5ff}
+</style>
+</head>
+<body>
+<iframe id="game" title="Bitbout — local multiplayer platformer"
+ src="https://okaybenji.github.io/bitbout/"
+ allow="fullscreen; autoplay; gamepad; pointer-lock"
+ allowfullscreen
+ referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<div id="fallback"><div><h2>Bitbout couldn't load</h2><p>The original GitHub Pages game host may be unavailable or block embedding.</p><p><a href="https://okaybenji.github.io/bitbout/" target="_blank" rel="noopener">Open Bitbout directly</a></p></div></div>
+<script>
+document.getElementById("game").addEventListener("error",()=>document.getElementById("fallback").style.display="grid");
+</script>
+</body>
+</html>
