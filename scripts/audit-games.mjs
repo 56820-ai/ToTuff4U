@@ -3,7 +3,12 @@ import { readFile, writeFile, appendFile } from "node:fs/promises";
 
 const BASE = "http://127.0.0.1:4173/ToTuff4U";
 const baseGamesData = JSON.parse(await readFile("games.json", "utf8"));
-const gnMathData = JSON.parse(await readFile("gn-math-games.json", "utf8"));
+const gnMathData = await readFile("gn-math-games.json", "utf8")
+  .then(text => JSON.parse(text))
+  .catch(error => {
+    if (error.code === "ENOENT") return { games: [] };
+    throw error;
+  });
 const gamesData = { ...baseGamesData, games: [
   ...(Array.isArray(baseGamesData.games) ? baseGamesData.games : []),
   ...(Array.isArray(gnMathData.games) ? gnMathData.games : [])
