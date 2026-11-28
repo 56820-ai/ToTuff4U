@@ -52,7 +52,7 @@
 <script>
 (() => {
   "use strict";
-  const ROOT = "https://raw.githubusercontent.com/genizy/web-port/main/people-playground/";
+  const ROOT = "https://raw.githack.com/genizy/web-port/main/people-playground/";
   const BUILD = ROOT + "Build/";
   const canvas = document.getElementById("unity-canvas");
   const loading = document.getElementById("loading");
@@ -71,7 +71,7 @@
     errorBox.style.display = "block";
     errorBox.innerHTML = "<strong>Loading failed.</strong><br>" +
       String(error && error.message ? error.message : error).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])) +
-      "<br><br>Check whether raw.githubusercontent.com is allowed on this network, then reload. " +
+      "<br><br>If this alternate GitHub file host is blocked by your school network, the game files must be mirrored onto an allowed host. " +
       '<br><a href="https://github.com/genizy/web-port/tree/main/people-playground" target="_blank" rel="noopener">Open original GitHub project</a>';
   }
 
