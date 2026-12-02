@@ -1,8 +1,12 @@
 <!doctype html>
+<!--
+	Ancient Beast is free & open source, come and help make it better!
+	Source code: https://github.com/FreezingMoon/AncientBeast
+	How to contribute: https://github.com/FreezingMoon/AncientBeast/blob/master/CONTRIBUTING.md
+-->
 <html lang="en">
 	<head>
-<meta name="google-site-verification" content="uBDEapMmF1jmMtAC2MZve959FPIf4xm0gGhv3RCUUpA">
-<meta charset='utf-8'>
+		<meta charset='utf-8'>
 		<meta name="Description" content="Turn Based Strategy Game">
 		<meta name="viewport" content="initial-scale=1, maximum-scale=1">
 		<meta name="keywords" content="game, creatures, battle">
@@ -32,7 +36,8 @@
 			}
 		</style>
 		
-		<link rel="stylesheet" href="./assets/Cw8PaW21.css">
+		
+		<link rel="stylesheet" href="./assets/C4RzUCPy.css">
 	</head>
 	<body id="AncientBeast">
 		<div id="portrait-logo" style="display:none; position:fixed; top:0; left:0; right:0; height:35px; z-index:20; pointer-events:none; align-items:center; justify-content:center;">
@@ -73,7 +78,7 @@
 									<input class="crimson-button disabled" id="joinMatchButton" type="button" value="Join Match" disabled>
 								</div>
 							</div>
-							<div id="lobbyError" class="lobby-error hide"></div>
+							<div id="lobbyError" class="lobby-error hide" role="status" aria-live="polite"></div>
 						</div>
 					<div id="devvitLobby">
 						<div id="devvitTitle"><img src="assets/interface/AncientBeast.png" alt="Ancient Beast"></div>
@@ -216,7 +221,7 @@
 						</form>
 					</div>
 				</div>
-				<div id="fullscreen">
+				<div id="fullscreen" class="button">
 					<div></div>
 					<span class="fullscreen__title">Fullscreen</span>
 				</div>
@@ -225,12 +230,6 @@
 					<a href="https://play.AncientBeast.com" title="Switch to stable" tabindex="-1">
 						<div></div>
 						v0.6-α
-					</a>
-				</div>
-				<div id="discord">
-					<a href="https://discord.gg/x78rKen" title="Join us on Discord" target="_blank" tabindex="-1" rel="noopener">
-						<div></div>
-						Discord
 					</a>
 				</div>
 			</div>
@@ -631,6 +630,10 @@
 								<p></p>
 							</div>
 						</div>
+						<div id="compact-realm-dial" aria-label="Realm and unit selector">
+							<div class="compact-realm-orbs"></div>
+							<div class="compact-unit-row"></div>
+						</div>
 					</div>
 					<div id="creaturerasterwrapper">
 					</div>
@@ -952,6 +955,6 @@
 		<div id="combatwrapper">
 		</div>
 		
-	    <script type="module" src="./app.CfBu0rVV.bundle.js"></script>
+	    <script type="module" src="./app.CBjfC_Kv.bundle.js"></script>
   </body>
 </html>

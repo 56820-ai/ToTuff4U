@@ -1636,6 +1636,54 @@
       ],
       "players": "1",
       "developer": "Blobfish"
+    },
+    {
+      "title": "Same Game Gravity",
+      "path": "g/same-game-gravity/",
+      "image": "https://raw.githubusercontent.com/linkingtechnologies/libre-arcade/main/same-game-gravity/screenshots/01-game-it.jpg",
+      "category": "PUZZLE",
+      "description": "Clear groups of matching tiles and use gravity to shift the board. Multiple difficulty levels.",
+      "developer": "Libre Arcade"
+    },
+    {
+      "title": "Asteroids Infinity",
+      "path": "g/asteroids-infinity/",
+      "image": "https://raw.githubusercontent.com/linkingtechnologies/libre-arcade/main/asteroids-infinity/screenshots/02-in-flight.png",
+      "category": "ARCADE",
+      "description": "Fly through an asteroid field, shoot enemies, dodge hazards, and survive waves.",
+      "developer": "Libre Arcade"
+    },
+    {
+      "title": "Netris",
+      "path": "g/netris/",
+      "image": "https://raw.githubusercontent.com/linkingtechnologies/libre-arcade/main/netris/screenshots/03-autopilot.png",
+      "category": "PUZZLE",
+      "description": "A classic falling-block puzzle with keyboard controls and an optional autopilot.",
+      "developer": "Libre Arcade"
+    },
+    {
+      "title": "XO World",
+      "path": "g/xo-world/",
+      "image": "https://raw.githubusercontent.com/linkingtechnologies/libre-arcade/main/xo-world/screenshots/01-in-play.png",
+      "category": "STRATEGY",
+      "description": "A five-in-a-row strategy game. Place X marks and try to beat the computer.",
+      "developer": "Libre Arcade"
+    },
+    {
+      "title": "100-Square Challenge",
+      "path": "g/100-square-challenge/",
+      "image": "https://raw.githubusercontent.com/linkingtechnologies/libre-arcade/main/100-square-challenge/screenshots/02-midgame.png",
+      "category": "PUZZLE",
+      "description": "Fill the 100-square board by planning moves carefully. Includes undo and multiple languages.",
+      "developer": "Libre Arcade"
+    },
+    {
+      "title": "54321",
+      "path": "g/54321/",
+      "image": "https://raw.githubusercontent.com/linkingtechnologies/libre-arcade/main/54321/public/src/assets/original/blogo.png",
+      "category": "PUZZLE",
+      "description": "A collection of five classic puzzle challenges: Flip-Flop, Bomb Squad, Maze Runner, Peg Jumper, and Tile Slider.",
+      "developer": "Libre Arcade"
     }
   ]
-}
+}\n
