@@ -1620,6 +1620,22 @@
       "players": "1",
       "developer": "Studio Minus",
       "source": "https://github.com/genizy/web-port/tree/main/people-playground"
+    },
+    {
+      "title": "Brotato",
+      "path": "g/brotato/",
+      "image": "g/brotato/index.png",
+      "category": "ACTION",
+      "description": "Fight off waves of aliens in a fast-paced arena roguelite. Choose weapons, collect items, and build a unique potato fighter.",
+      "tags": [
+        "action",
+        "roguelite",
+        "arena shooter",
+        "survival",
+        "single player"
+      ],
+      "players": "1",
+      "developer": "Blobfish"
     }
   ]
 }
