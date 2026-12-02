@@ -1,0 +1,65 @@
+name: Restore Brotato web build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/restore-brotato.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: restore-brotato
+  cancel-in-progress: false
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Arcade Atlas
+        uses: actions/checkout@v4
+
+      - name: Download Brotato browser build
+        shell: bash
+        run: |
+          set -euo pipefail
+          dest="g/brotato"
+          mkdir -p "$dest"
+          base="https://raw.githubusercontent.com/BlueGameMC/BrotatoWeb/main"
+          files=(
+            index.html
+            index.js
+            index.audio.worklet.js
+            index.icon.png
+            index.apple-touch-icon.png
+            index.png
+            index.pck
+            index.wasm
+          )
+          for file in "${files[@]}"; do
+            echo "Downloading $file"
+            curl --fail --location --retry 3 --retry-delay 2 \
+              "$base/$file" --output "$dest/$file"
+          done
+          test -s "$dest/index.html"
+          test -s "$dest/index.pck"
+          test -s "$dest/index.wasm"
+
+      - name: Verify game loader references local assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -q 'index.js' g/brotato/index.html
+          grep -q '"index.pck":51086080' g/brotato/index.html
+          grep -q '"index.wasm":19721321' g/brotato/index.html
+
+      - name: Commit restored Brotato files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add g/brotato
+          git commit -m "Restore Brotato browser game files" || echo "No new changes to commit"
+          git pull --rebase origin main
+          git push
