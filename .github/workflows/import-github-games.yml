@@ -95,11 +95,41 @@ jobs:
           cp README.md "$GITHUB_WORKSPACE/g/ancient-beast/README-UPSTREAM.md"
           printf '%s\n' "Source: https://github.com/FreezingMoon/AncientBeast" "License: AGPL-3.0; artwork/audio are CC-BY-SA-4.0 per upstream README." "Built from commit: $(git rev-parse HEAD)" > "$GITHUB_WORKSPACE/g/ancient-beast/ATTRIBUTION.txt"
 
+      - name: Import six more playable games from Libre Arcade
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          git clone --depth 1 https://github.com/linkingtechnologies/libre-arcade.git "$tmp/libre-arcade"
+          for game in same-game-gravity asteroids-infinity netris xo-world 100-square-challenge 54321; do
+            mkdir -p "g/$game"
+            cp -a "$tmp/libre-arcade/$game/public/." "g/$game/"
+            find "g/$game" -type f -name '*.html' -print0 | while IFS= read -r -d '' f; do
+              sed -i '/data-goatcounter=/d' "$f"
+            done
+            printf 'Imported from https://github.com/linkingtechnologies/libre-arcade (folder %s/public/). Original credits and license files are retained.\n' "$game" > "g/$game/SOURCE.txt"
+          done
+          node <<'NODE'
+          const fs = require('fs');
+          const file = 'games.json';
+          const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+          const additions = [
+            {title:'Same Game Gravity',path:'g/same-game-gravity/',image:'https://raw.githubusercontent.com/linkingtechnologies/libre-arcade/main/same-game-gravity/screenshots/01-game-it.jpg',category:'PUZZLE',description:'Clear groups of matching tiles and use gravity to shift the board. Multiple difficulty levels.',developer:'Libre Arcade'},
+            {title:'Asteroids Infinity',path:'g/asteroids-infinity/',image:'https://raw.githubusercontent.com/linkingtechnologies/libre-arcade/main/asteroids-infinity/screenshots/02-in-flight.png',category:'ARCADE',description:'Fly through an asteroid field, shoot enemies, dodge hazards, and survive waves.',developer:'Libre Arcade'},
+            {title:'Netris',path:'g/netris/',image:'https://raw.githubusercontent.com/linkingtechnologies/libre-arcade/main/netris/screenshots/03-autopilot.png',category:'PUZZLE',description:'A classic falling-block puzzle with keyboard controls and an optional autopilot.',developer:'Libre Arcade'},
+            {title:'XO World',path:'g/xo-world/',image:'https://raw.githubusercontent.com/linkingtechnologies/libre-arcade/main/xo-world/screenshots/01-in-play.png',category:'STRATEGY',description:'A five-in-a-row strategy game. Place X marks and try to beat the computer.',developer:'Libre Arcade'},
+            {title:'100-Square Challenge',path:'g/100-square-challenge/',image:'https://raw.githubusercontent.com/linkingtechnologies/libre-arcade/main/100-square-challenge/screenshots/02-midgame.png',category:'PUZZLE',description:'Fill the 100-square board by planning moves carefully. Includes undo and multiple languages.',developer:'Libre Arcade'},
+            {title:'54321',path:'g/54321/',image:'https://raw.githubusercontent.com/linkingtechnologies/libre-arcade/main/54321/public/src/assets/original/blogo.png',category:'PUZZLE',description:'A collection of five classic puzzle challenges: Flip-Flop, Bomb Squad, Maze Runner, Peg Jumper, and Tile Slider.',developer:'Libre Arcade'}
+          ];
+          for (const game of additions) if (!data.games.some(item => item.path === game.path)) data.games.push(game);
+          fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\\n');
+          NODE
+
       - name: Commit imported game files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add g/hextris g/a-dark-room g/hexgl g/backdooms g/arcade-3d g/ancient-beast
+          git add g/hextris g/a-dark-room g/hexgl g/backdooms g/arcade-3d g/ancient-beast g/same-game-gravity g/asteroids-infinity g/netris g/xo-world g/100-square-challenge g/54321 games.json
           git commit -m "Import additional licensed browser games" || echo "No new changes"
           git pull --rebase origin main
           git push
