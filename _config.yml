@@ -3,7 +3,6 @@ exclude:
   - "**/*.zip"
   - "*.map"
   - "**/*.map"
-  - "g/brotato-abyssal-terrors/"
   - "g/ancient-beast/"
   - "g/backdooms/"
   - "g/crazytunnel3d/"
