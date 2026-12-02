@@ -122,7 +122,7 @@ jobs:
             {title:'54321',path:'g/54321/',image:'https://raw.githubusercontent.com/linkingtechnologies/libre-arcade/main/54321/public/src/assets/original/blogo.png',category:'PUZZLE',description:'A collection of five classic puzzle challenges: Flip-Flop, Bomb Squad, Maze Runner, Peg Jumper, and Tile Slider.',developer:'Libre Arcade'}
           ];
           for (const game of additions) if (!data.games.some(item => item.path === game.path)) data.games.push(game);
-          fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\\n');
+          fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
           NODE
 
       - name: Commit imported game files
