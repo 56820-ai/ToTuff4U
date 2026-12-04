@@ -29,6 +29,9 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b12;col
 #topbar{position:fixed;z-index:5;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none}
 #topbar a,#topbar button{pointer-events:auto;color:#fff;text-decoration:none;background:rgba(17,25,39,.88);border:1px solid #48566e;border-radius:8px;padding:9px 12px;font-size:13px;cursor:pointer}
 #topbar .right{display:flex;gap:8px}
+#browser-build{display:none;position:fixed;inset:0;z-index:4;background:#080b12}
+#browser-build.active{display:block}
+#browser-build iframe{width:100%;height:100%;border:0;background:#080b12}
 @media(max-width:520px){#topbar{top:6px;left:6px;right:6px}#topbar a,#topbar button{padding:8px 9px;font-size:12px}}
 </style>
 </head>
@@ -48,10 +51,13 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b12;col
 <div id="topbar">
   <a href="/">← Arcade Atlas</a>
   <div class="right">
-    <a href="https://legacy.playtab.fun/play/they-are-coming" target="_blank" rel="noopener" title="Open the newer browser-hosted PC version">Newer browser version ↗</a>
+    <button id="show-browser-build" type="button">Try browser build</button>
+    <button id="show-original-build" type="button" style="display:none">Original version</button>
     <button id="fullscreen" type="button">Fullscreen</button>
-    <a href="https://github.com/NeymarkingingYT/They-Are-Coming" target="_blank" rel="noopener">Source ↗</a>
   </div>
+</div>
+<div id="browser-build" aria-label="Browser-hosted They Are Coming">
+  <iframe id="browser-build-frame" title="They Are Coming browser build" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe>
 </div>
 <script>
 (function(){
@@ -218,8 +224,25 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#080b12;col
     loader.onerror=function(){fail("Could not download the Unity loader.");};
     document.body.appendChild(loader);
   }
+  var browserPanel=document.getElementById("browser-build");
+  var browserFrame=document.getElementById("browser-build-frame");
+  var showBrowser=document.getElementById("show-browser-build");
+  var showOriginal=document.getElementById("show-original-build");
+  showBrowser.addEventListener("click",function(){
+    if(!browserFrame.src)browserFrame.src="https://legacy.playtab.fun/play/they-are-coming";
+    browserPanel.classList.add("active");
+    document.getElementById("unity-container").style.display="none";
+    showBrowser.style.display="none";
+    showOriginal.style.display="";
+  });
+  showOriginal.addEventListener("click",function(){
+    browserPanel.classList.remove("active");
+    document.getElementById("unity-container").style.display="";
+    showOriginal.style.display="none";
+    showBrowser.style.display="";
+  });
   document.getElementById("fullscreen").addEventListener("click",function(){
-    var target=document.getElementById("unity-container");
+    var target=browserPanel.classList.contains("active")?browserPanel:document.getElementById("unity-container");
     if(document.fullscreenElement){document.exitFullscreen&&document.exitFullscreen();}
     else if(target.requestFullscreen){target.requestFullscreen();}
   });
