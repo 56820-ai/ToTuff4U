@@ -1684,19 +1684,6 @@
       "category": "PUZZLE",
       "description": "A collection of five classic puzzle challenges: Flip-Flop, Bomb Squad, Maze Runner, Peg Jumper, and Tile Slider.",
       "developer": "Libre Arcade"
-    },
-    {
-      "title": "They Are Coming Newer",
-      "path": "https://legacy.playtab.fun/play/they-are-coming",
-      "image": "./images/they-are-coming-card.webp",
-      "category": "ACTION",
-      "description": "Open the newer browser-hosted version of They Are Coming.",
-      "tags": [
-        "action",
-        "zombies",
-        "survival",
-        "newer version"
-      ]
     }
   ]
 }
