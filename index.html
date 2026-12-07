@@ -1,6 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head>\n<script>
+(function () {
+  if (!("serviceWorker" in navigator)) return;
+  navigator.serviceWorker.getRegistrations().then(function (registrations) {
+    registrations.forEach(function (registration) {
+      const workers = [registration.active, registration.waiting, registration.installing].filter(Boolean);
+      const isLegacyMonetag = workers.some(function (worker) {
+        try {
+          const scriptUrl = new URL(worker.scriptURL);
+          return scriptUrl.origin === location.origin && /(^|\/)sw\.js$/.test(scriptUrl.pathname);
+        } catch (_) { return false; }
+      });
+      if (!isLegacyMonetag) return;
+      registration.pushManager.getSubscription().then(function (subscription) {
+        if (subscription) return subscription.unsubscribe();
+      }).catch(function () {}).finally(function () {
+        registration.unregister();
+      });
+    });
+  }).catch(function () {});
+})();
+</script>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="google-site-verification" content="uBDEapMmF1jmMtAC2MZve959FPIf4xm0gGhv3RCUUpA">
 <meta charset="UTF-8">
