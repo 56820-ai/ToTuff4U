@@ -1,19 +1,26 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script id="aclib" type="text/javascript" src="//acscdn.com/script/aclib.js"></script>
+<script type="text/javascript">
+    aclib.runAutoTag({
+        zoneId: 'ljomtwxhe',
+    });
+</script>
+
 <script>
 (function () {
   if (!("serviceWorker" in navigator)) return;
   navigator.serviceWorker.getRegistrations().then(function (registrations) {
     registrations.forEach(function (registration) {
       const workers = [registration.active, registration.waiting, registration.installing].filter(Boolean);
-      const isLegacyMonetag = workers.some(function (worker) {
+      const isLegacyWorker = workers.some(function (worker) {
         try {
           const scriptUrl = new URL(worker.scriptURL);
-          return scriptUrl.origin === location.origin && /(^|\/)sw\.js$/.test(scriptUrl.pathname);
+          return scriptUrl.origin === location.origin && /(^|\\/)sw\\.js$/.test(scriptUrl.pathname);
         } catch (_) { return false; }
       });
-      if (!isLegacyMonetag) return;
+      if (!isLegacyWorker) return;
       registration.pushManager.getSubscription().then(function (subscription) {
         if (subscription) return subscription.unsubscribe();
       }).catch(function () {}).finally(function () {
