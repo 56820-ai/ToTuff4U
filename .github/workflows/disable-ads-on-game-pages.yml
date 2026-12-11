@@ -1,4 +1,4 @@
-name: Remove AdSense from game player pages
+name: Remove advertising code from all game pages
 
 on:
   push:
@@ -19,50 +19,81 @@ jobs:
           ref: main
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Remove ad code from game player documents
+      - name: Audit and remove advertising code from every game
         shell: bash
         run: |
           node <<'NODE'
           const fs = require('fs');
           const path = require('path');
           const root = path.join(process.cwd(), 'g');
-          let changed = 0;
-          let scanned = 0;
+          const adHost = /(?:bauval\\.org|nap5k\\.com|quge5\\.com|googlesyndication\\.com|googleadservices\\.com|doubleclick\\.net|googletagservices\\.com|adsterra|monetag|propellerads|popads\\.net|exoclick\\.com)/i;
+          const adScript = /(?:adsbygoogle\\.js|pagead2\\.googlesyndication|google-adsense-account)/i;
+          const hits = [];
+          let scanned = 0, changed = 0, html = 0, scripts = 0, styles = 0;
 
           function walk(dir) {
             for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
               const full = path.join(dir, entry.name);
-              if (entry.isDirectory()) walk(full);
-              else if (entry.isFile() && entry.name.toLowerCase().endsWith('.html')) {
-                scanned++;
-                const before = fs.readFileSync(full, 'utf8');
-                let after = before;
-                after = after.replace(/<meta\b(?=[^>]*name=["']google-adsense-account["'])[^>]*>\s*/gi, '');
-                after = after.replace(/<script\b(?=[^>]*src=["'][^"']*adsbygoogle\.js[^"']*["'])[^>]*>\s*<\/script>\s*/gi, '');
-                after = after.replace(/<ins\b(?=[^>]*class=["'][^"']*adsbygoogle[^"']*["'])[^>]*>[\s\S]*?<\/ins>/gi, '');
-                after = after.replace(/<script\b[^>]*>\s*\(?\s*adsbygoogle\s*=\s*window\.adsbygoogle\s*\|\|\s*\[\]\s*\)?\.push\(\s*\{\s*\}\s*\);?\s*<\/script>/gi, '');
-                after = after.replace(/<script\b[^>]*>\s*window\.adsbygoogle\s*=\s*window\.adsbygoogle\s*\|\|\s*\[\]\s*;?\s*<\/script>/gi, '');
-                if (after !== before) {
-                  fs.writeFileSync(full, after);
-                  changed++;
-                }
+              if (entry.isDirectory()) { walk(full); continue; }
+              if (!entry.isFile() || !/\\.(html?|js|css)$/i.test(entry.name)) continue;
+              scanned++;
+              const ext = path.extname(entry.name).toLowerCase();
+              if (ext === '.html' || ext === '.htm') html++;
+              else if (ext === '.js') scripts++;
+              else styles++;
+              const before = fs.readFileSync(full, 'utf8');
+              let after = before;
+
+              if (ext === '.html' || ext === '.htm') {
+                after = after.replace(/<meta\\b(?=[^>]*name=["']google-adsense-account["'])[^>]*>\\s*/gi, '');
+                after = after.replace(/<script\\b(?=[^>]*src=["'][^"']*(?:bauval\\.org|nap5k\\.com|quge5\\.com|googlesyndication\\.com|googleadservices\\.com|doubleclick\\.net|googletagservices\\.com|adsterra|monetag|propellerads|popads\\.net|exoclick\\.com|adsbygoogle\\.js)[^"']*["'])[^>]*>[\\s\\S]*?<\\/script>\\s*/gi, '');
+                after = after.replace(/<iframe\\b(?=[^>]*src=["'][^"']*(?:bauval\\.org|nap5k\\.com|quge5\\.com|googlesyndication\\.com|doubleclick\\.net|adsterra|monetag|propellerads|popads\\.net|exoclick\\.com)[^"']*["'])[^>]*>[\\s\\S]*?<\\/iframe>\\s*/gi, '');
+                after = after.replace(/<ins\\b(?=[^>]*class=["'][^"']*adsbygoogle[^"']*["'])[^>]*>[\\s\\S]*?<\\/ins>/gi, '');
+                after = after.replace(/<script\\b[^>]*>[\\s\\S]*?(?:adsbygoogle\\s*=\\s*window\\.adsbygoogle|google-adsense-account)[\\s\\S]*?<\\/script>\\s*/gi, '');
+                after = after.replace(/<script\\b[^>]*>[\\s\\S]*?(?:bauval\\.org|nap5k\\.com|quge5\\.com|adsterra|monetag|propellerads|popads\\.net|exoclick\\.com)[\\s\\S]*?<\\/script>\\s*/gi, '');
               }
+
+              if (ext === '.js') {
+                after = after.replace(/(\\b(?:var|let|const)\\s+showAds\\s*=\\s*)true\\b/g, '$1false');
+                after = after.replace(/(\\bshowAds\\s*=\\s*)true\\b/g, '$1false');
+              }
+
+              if (after !== before) {
+                fs.writeFileSync(full, after);
+                changed++;
+              }
+
+              const remaining = after.split(/\\r?\\n/);
+              remaining.forEach((line, index) => {
+                if (adHost.test(line) || adScript.test(line) || /adsbygoogle|google-adsense-account/i.test(line)) {
+                  hits.push({ file: path.relative(process.cwd(), full), line: index + 1, excerpt: line.trim().slice(0, 180) });
+                }
+              });
             }
           }
 
           if (fs.existsSync(root)) walk(root);
-          console.log(`Scanned ${scanned} game HTML files; cleaned ${changed}.`);
+          console.log(`Scanned ${scanned} game source files (${html} HTML, ${scripts} JS, ${styles} CSS); changed ${changed}.`);
+          console.log(`Remaining advertising-related matches: ${hits.length}`);
+          for (const hit of hits.slice(0, 200)) console.log(`${hit.file}:${hit.line}: ${hit.excerpt}`);
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
+            '## Game advertising audit',
+            `- Files scanned: ${scanned} (${html} HTML, ${scripts} JS, ${styles} CSS)`,
+            `- Files changed: ${changed}`,
+            `- Remaining ad-related source matches: ${hits.length}`,
+            ...hits.slice(0, 200).map(h => `- \`${h.file}:${h.line}\` — \`${h.excerpt.replace(/\`/g, "'")}\``),
+          ].join('\\n') + '\\n');
           NODE
 
-      - name: Commit cleanup
+      - name: Commit game-page cleanup
         run: |
           if [ -n "$(git status --porcelain -- g)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add g
-            git commit -m "Remove AdSense code from game player pages"
+            git commit -m "Remove advertising code from all game pages"
             git pull --rebase origin main
             git push origin HEAD:main
           else
-            echo "No game-page ad code found."
+            echo "No removable advertising code found in game source files."
           fi
