@@ -17,7 +17,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: main
-          token: \${{ secrets.GITHUB_TOKEN }}
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Audit and remove advertising code from every game
         shell: bash
