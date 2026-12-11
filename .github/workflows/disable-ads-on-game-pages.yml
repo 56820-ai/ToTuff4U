@@ -17,7 +17,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: main
-          token: ${{ secrets.GITHUB_TOKEN }}
+          token: \${{ secrets.GITHUB_TOKEN }}
 
       - name: Audit and remove advertising code from every game
         shell: bash
@@ -26,8 +26,8 @@ jobs:
           const fs = require('fs');
           const path = require('path');
           const root = path.join(process.cwd(), 'g');
-          const adHost = /(?:bauval\\.org|nap5k\\.com|quge5\\.com|googlesyndication\\.com|googleadservices\\.com|doubleclick\\.net|googletagservices\\.com|adsterra|monetag|propellerads|popads\\.net|exoclick\\.com)/i;
-          const adScript = /(?:adsbygoogle\\.js|pagead2\\.googlesyndication|google-adsense-account)/i;
+          const adHost = /(?:bauval\.org|nap5k\.com|quge5\.com|googlesyndication\.com|googleadservices\.com|doubleclick\.net|googletagservices\.com|adsterra|monetag|propellerads|popads\.net|exoclick\.com)/i;
+          const adScript = /(?:adsbygoogle\.js|pagead2\.googlesyndication|google-adsense-account)/i;
           const hits = [];
           let scanned = 0, changed = 0, html = 0, scripts = 0, styles = 0;
 
@@ -35,7 +35,7 @@ jobs:
             for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
               const full = path.join(dir, entry.name);
               if (entry.isDirectory()) { walk(full); continue; }
-              if (!entry.isFile() || !/\\.(html?|js|css)$/i.test(entry.name)) continue;
+              if (!entry.isFile() || !/\.(html?|js|css)$/i.test(entry.name)) continue;
               scanned++;
               const ext = path.extname(entry.name).toLowerCase();
               if (ext === '.html' || ext === '.htm') html++;
@@ -45,17 +45,17 @@ jobs:
               let after = before;
 
               if (ext === '.html' || ext === '.htm') {
-                after = after.replace(/<meta\\b(?=[^>]*name=["']google-adsense-account["'])[^>]*>\\s*/gi, '');
-                after = after.replace(/<script\\b(?=[^>]*src=["'][^"']*(?:bauval\\.org|nap5k\\.com|quge5\\.com|googlesyndication\\.com|googleadservices\\.com|doubleclick\\.net|googletagservices\\.com|adsterra|monetag|propellerads|popads\\.net|exoclick\\.com|adsbygoogle\\.js)[^"']*["'])[^>]*>[\\s\\S]*?<\\/script>\\s*/gi, '');
-                after = after.replace(/<iframe\\b(?=[^>]*src=["'][^"']*(?:bauval\\.org|nap5k\\.com|quge5\\.com|googlesyndication\\.com|doubleclick\\.net|adsterra|monetag|propellerads|popads\\.net|exoclick\\.com)[^"']*["'])[^>]*>[\\s\\S]*?<\\/iframe>\\s*/gi, '');
-                after = after.replace(/<ins\\b(?=[^>]*class=["'][^"']*adsbygoogle[^"']*["'])[^>]*>[\\s\\S]*?<\\/ins>/gi, '');
-                after = after.replace(/<script\\b[^>]*>[\\s\\S]*?(?:adsbygoogle\\s*=\\s*window\\.adsbygoogle|google-adsense-account)[\\s\\S]*?<\\/script>\\s*/gi, '');
-                after = after.replace(/<script\\b[^>]*>[\\s\\S]*?(?:bauval\\.org|nap5k\\.com|quge5\\.com|adsterra|monetag|propellerads|popads\\.net|exoclick\\.com)[\\s\\S]*?<\\/script>\\s*/gi, '');
+                after = after.replace(/<meta\b(?=[^>]*name=["']google-adsense-account["'])[^>]*>\s*/gi, '');
+                after = after.replace(/<script\b(?=[^>]*src=["'][^"']*(?:bauval\.org|nap5k\.com|quge5\.com|googlesyndication\.com|googleadservices\.com|doubleclick\.net|googletagservices\.com|adsterra|monetag|propellerads|popads\.net|exoclick\.com|adsbygoogle\.js)[^"']*["'])[^>]*>[\s\S]*?<\/script>\s*/gi, '');
+                after = after.replace(/<iframe\b(?=[^>]*src=["'][^"']*(?:bauval\.org|nap5k\.com|quge5\.com|googlesyndication\.com|doubleclick\.net|adsterra|monetag|propellerads|popads\.net|exoclick\.com)[^"']*["'])[^>]*>[\s\S]*?<\/iframe>\s*/gi, '');
+                after = after.replace(/<ins\b(?=[^>]*class=["'][^"']*adsbygoogle[^"']*["'])[^>]*>[\s\S]*?<\/ins>/gi, '');
+                after = after.replace(/<script\b[^>]*>[\s\S]*?(?:adsbygoogle\s*=\s*window\.adsbygoogle|google-adsense-account)[\s\S]*?<\/script>\s*/gi, '');
+                after = after.replace(/<script\b[^>]*>[\s\S]*?(?:bauval\.org|nap5k\.com|quge5\.com|adsterra|monetag|propellerads|popads\.net|exoclick\.com)[\s\S]*?<\/script>\s*/gi, '');
               }
 
               if (ext === '.js') {
-                after = after.replace(/(\\b(?:var|let|const)\\s+showAds\\s*=\\s*)true\\b/g, '$1false');
-                after = after.replace(/(\\bshowAds\\s*=\\s*)true\\b/g, '$1false');
+                after = after.replace(/(\b(?:var|let|const)\s+showAds\s*=\s*)true\b/g, '$1false');
+                after = after.replace(/(\bshowAds\s*=\s*)true\b/g, '$1false');
               }
 
               if (after !== before) {
@@ -63,7 +63,7 @@ jobs:
                 changed++;
               }
 
-              const remaining = after.split(/\\r?\\n/);
+              const remaining = after.split(/\r?\n/);
               remaining.forEach((line, index) => {
                 if (adHost.test(line) || adScript.test(line) || /adsbygoogle|google-adsense-account/i.test(line)) {
                   hits.push({ file: path.relative(process.cwd(), full), line: index + 1, excerpt: line.trim().slice(0, 180) });
@@ -73,16 +73,16 @@ jobs:
           }
 
           if (fs.existsSync(root)) walk(root);
-          console.log(`Scanned ${scanned} game source files (${html} HTML, ${scripts} JS, ${styles} CSS); changed ${changed}.`);
-          console.log(`Remaining advertising-related matches: ${hits.length}`);
-          for (const hit of hits.slice(0, 200)) console.log(`${hit.file}:${hit.line}: ${hit.excerpt}`);
-          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, [
+          console.log('Scanned ' + scanned + ' game source files (' + html + ' HTML, ' + scripts + ' JS, ' + styles + ' CSS); changed ' + changed + '.');
+          console.log('Remaining advertising-related matches: ' + hits.length);
+          for (const hit of hits.slice(0, 200)) console.log(hit.file + ':' + hit.line + ': ' + hit.excerpt);
+          const summary = [
             '## Game advertising audit',
-            `- Files scanned: ${scanned} (${html} HTML, ${scripts} JS, ${styles} CSS)`,
-            `- Files changed: ${changed}`,
-            `- Remaining ad-related source matches: ${hits.length}`,
-            ...hits.slice(0, 200).map(h => `- \`${h.file}:${h.line}\` — \`${h.excerpt.replace(/\`/g, "'")}\``),
-          ].join('\\n') + '\\n');
+            '- Files scanned: ' + scanned + ' (' + html + ' HTML, ' + scripts + ' JS, ' + styles + ' CSS)',
+            '- Files changed: ' + changed,
+            '- Remaining ad-related source matches: ' + hits.length
+          ].concat(hits.slice(0, 200).map(h => '- \`' + h.file + ':' + h.line + '\` — \`' + h.excerpt.replace(/\`/g, "'") + '\`'));
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary.join('\n') + '\n');
           NODE
 
       - name: Commit game-page cleanup
