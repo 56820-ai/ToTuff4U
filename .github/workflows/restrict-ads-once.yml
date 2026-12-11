@@ -1,0 +1,93 @@
+name: Restrict ad snippets to main pages
+
+on:
+  push:
+    paths:
+      - ".github/workflows/restrict-ads-once.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  restrict:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - name: Keep ad code only on main website pages
+        shell: bash
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const path = require('path');
+          const root = process.cwd();
+          const mainPages = new Set([
+            'index.html', 'about.html', 'privacy.html', 'partners.html',
+            'login.html', 'my-scores.html', 'profile.html', 'users.html',
+            'ai/index.html', 'apps/index.html', 'bookmarks/index.html',
+            'changelog/index.html', 'chat/index.html', 'leaderboard/index.html',
+            'partners/index.html', 'save/index.html', 'settings/index.html',
+            'guides/index.html'
+          ]);
+          const tag14 = '<script data-cfasync="false" src="https://bauval.org/14/50224e9050e6bc34722d8e30edc6ebf1"></script>';
+          const tag22 = `<script>
+          atOptions = {
+            'key' : '7be417dfe13dcfafd9ac081f4b64f764',
+            'format' : 'iframe',
+            'height' : 90,
+            'width' : 728,
+            'params' : {}
+          };
+          </script>
+          <script data-cfasync="false" src="https://bauval.org/22/7be417dfe13dcfafd9ac081f4b64f764"></script>`;
+          const adHost = /(?:bauval\.org|pagead2\.googlesyndication\.com|googlesyndication\.com|doubleclick\.net|adservice\.google\.|quge5\.com|nap5k\.com|monetag\.com|adsterra\.com)/i;
+          const changed = [];
+          const remaining = [];
+          function walk(dir) {
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+              if (['.git', 'node_modules'].includes(entry.name)) continue;
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) { walk(full); continue; }
+              if (!/\.html?$/i.test(entry.name)) continue;
+              const rel = path.relative(root, full).split(path.sep).join('/');
+              let html = fs.readFileSync(full, 'utf8');
+              const before = html;
+              html = html.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, block => {
+                if (adHost.test(block) || /\batOptions\s*=|adsbygoogle\.push\s*\(/i.test(block)) return '';
+                return block;
+              });
+              html = html.replace(/<ins\b[^>]*class=["'][^"']*adsbygoogle[^"']*["'][^>]*>[\s\S]*?<\/ins\s*>/gi, '');
+              html = html.replace(/<script\b[^>]*src=["'][^"']*(?:adsbygoogle|adservice|doubleclick|monetag|adsterra|quge5|nap5k)[^"']*["'][^>]*>\s*<\/script\s*>/gi, '');
+              if (mainPages.has(rel)) {
+                const close = /<\/head\s*>/i;
+                if (close.test(html)) {
+                  html = html.replace(close, '\\n' + tag14 + '\\n' + tag22 + '\\n</head>');
+                }
+              }
+              if (html !== before) {
+                fs.writeFileSync(full, html);
+                changed.push(rel);
+              }
+              if (!mainPages.has(rel) && /bauval\.org|pagead2\.googlesyndication|quge5\.com|nap5k\.com|adsbygoogle/i.test(html)) remaining.push(rel);
+            }
+          }
+          walk(root);
+          console.log('Changed files: ' + changed.length);
+          console.log(changed.join('\\n'));
+          console.log('Ad markers remaining on non-main pages: ' + remaining.length);
+          if (remaining.length) console.log(remaining.join('\\n'));
+          NODE
+      - name: Commit cleanup and remove this workflow
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm .github/workflows/restrict-ads-once.yml
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes required."
+            exit 0
+          fi
+          git commit -m "Limit ad snippets to main Arcade Atlas pages"
+          git push
